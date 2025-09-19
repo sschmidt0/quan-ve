@@ -4,8 +4,10 @@ import { getStatusStyles } from "@/src/helper/functions/get-status-styles";
 import { minutesFromUnix } from "@/src/helper/functions/minuts-from-unix";
 import { Arrival } from "@/src/pods/arrival/arrival.model";
 import React from "react";
-import { StyleSheet, Text, View } from "react-native";
+import { StyleSheet } from "react-native";
 import { getStatus } from "../../helper/functions/get-status";
+import { ThemedText } from "../themed-text";
+import { ThemedView } from "../themed-view";
 
 export interface TransportCardProps {
   item: Arrival;
@@ -22,21 +24,25 @@ export const TransportCard: React.FC<TransportCardProps> = ({ item }) => {
   const statusStyle = getStatusStyles(statusKey);
 
   return (
-    <View style={styles.card}>
-      <View style={styles.cardHeader}>
-        <Text style={styles.route}>Línia {item.routeId}</Text>
-        <Text style={styles.badge}>{item.source}</Text>
-      </View>
+    <ThemedView style={styles.card}>
+      <ThemedView style={styles.cardHeader}>
+        <ThemedText style={styles.route}>Línia {item.routeId}</ThemedText>
+        <ThemedText style={styles.badge}>{item.source}</ThemedText>
+      </ThemedView>
 
-      <Text style={styles.cardTitle}>{item.stopName ?? item.stopId}</Text>
+      <ThemedText style={styles.cardTitle}>
+        {item.stopName ?? item.stopId}
+      </ThemedText>
 
-      <View style={styles.rowSpace}>
-        <Text style={styles.cardMeta}>
+      <ThemedView style={styles.rowSpace}>
+        <ThemedText style={styles.cardMeta}>
           ⏱️ {mins} min {delayText ? ` ${delayText}` : ""}
-        </Text>
-        <Text style={[styles.statusPill, statusStyle]}>{statusText}</Text>
-      </View>
-    </View>
+        </ThemedText>
+        <ThemedText style={[styles.statusPill, statusStyle]}>
+          {statusText}
+        </ThemedText>
+      </ThemedView>
+    </ThemedView>
   );
 };
 

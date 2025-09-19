@@ -1,4 +1,6 @@
-import { TransportCard } from "@/src/components";
+import { EmptyListIndicator, TransportCard } from "@/src/components";
+import { ThemedText } from "@/src/components/themed-text";
+import { ThemedView } from "@/src/components/themed-view";
 import React, { useMemo, useState } from "react";
 import {
   ActivityIndicator,
@@ -6,9 +8,7 @@ import {
   Platform,
   RefreshControl,
   StyleSheet,
-  Text,
   TextInput,
-  View,
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useArrival } from "./arrival.hook";
@@ -24,15 +24,15 @@ export const ArrivalComponent = () => {
   }, [data]);
 
   return (
-    <View
+    <ThemedView
       style={
         (styles.container, { paddingTop: insets.top, paddingHorizontal: 8 })
       }
     >
-      <Text style={styles.title}>🚍 Arribades pròximes</Text>
+      <ThemedText style={styles.title}>🚍 Arribades pròximes</ThemedText>
       {/* Selector de parada */}
-      <View style={styles.row}>
-        <Text style={styles.label}>Parada (stop_id):</Text>
+      <ThemedView style={styles.row}>
+        <ThemedText style={styles.label}>Parada (stop_id):</ThemedText>
         <TextInput
           value={stopId}
           onChangeText={setStopId}
@@ -48,29 +48,29 @@ export const ArrivalComponent = () => {
           onSubmitEditing={() => refetch()}
           returnKeyType="search"
         />
-      </View>
+      </ThemedView>
       {/* Capçalera parada */}
       {!!data?.stopId && (
-        <Text style={styles.subtitle}>
+        <ThemedText style={styles.subtitle}>
           {data?.stopName
             ? `${data.stopName} (${data.stopId})`
             : `Parada ${data.stopId}`}
-        </Text>
+        </ThemedText>
       )}
       Estats de càrrega / error
       {(isLoading || (!data && isFetching)) && (
-        <View style={styles.center}>
+        <ThemedView style={styles.center}>
           <ActivityIndicator size="large" />
-          <Text style={styles.muted}>Carregant…</Text>
-        </View>
+          <ThemedText style={styles.muted}>Carregant…</ThemedText>
+        </ThemedView>
       )}
       {!!error && !isLoading && (
-        <View style={styles.errorBox}>
-          <Text style={styles.errorTitle}>Error</Text>
-          <Text style={styles.errorText}>
+        <ThemedView style={styles.errorBox}>
+          <ThemedText style={styles.errorTitle}>Error</ThemedText>
+          <ThemedText style={styles.errorText}>
             {(error as Error).message || "Error desconegut"}
-          </Text>
-        </View>
+          </ThemedText>
+        </ThemedView>
       )}
       {!!data && !error && (
         <FlatList
@@ -81,17 +81,13 @@ export const ArrivalComponent = () => {
           refreshControl={
             <RefreshControl refreshing={isFetching} onRefresh={refetch} />
           }
-          ListEmptyComponent={
-            <Text style={styles.muted}>
-              Sense dades en temps real per a aquesta parada.
-            </Text>
-          }
+          ListEmptyComponent={<EmptyListIndicator />}
           renderItem={({ item }) => {
             return <TransportCard item={item} />;
           }}
         />
       )}
-    </View>
+    </ThemedView>
   );
 };
 
