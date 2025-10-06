@@ -1,12 +1,9 @@
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { ArrivalComponent } from "./arrival.component";
 
 export const ArrivalContainer = () => {
-  const queryClient = new QueryClient();
+  const handleSearchStop = (stopId: string) => {
+    console.log("Searching for stop:", stopId);
+  };
 
-  return (
-    <QueryClientProvider client={queryClient}>
-      <ArrivalComponent />
-    </QueryClientProvider>
-  );
+  return <ArrivalComponent onSearchStop={handleSearchStop} />;
 };

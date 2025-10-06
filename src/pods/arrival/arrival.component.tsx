@@ -1,6 +1,13 @@
-import { EmptyListIndicator, TransportCard } from "@/src/components";
+import {
+  EmptyListIndicator,
+  PageTitle,
+  SearchArea,
+  TransportCardItem,
+} from "@/src/components";
+import { CurrentStopTitle } from "@/src/components/atoms/current-stop-title";
 import { ThemedText } from "@/src/components/themed-text";
 import { ThemedView } from "@/src/components/themed-view";
+import { TEXTS } from "@/src/constants/texts";
 import React, { useMemo, useState } from "react";
 import {
   ActivityIndicator,
@@ -8,15 +15,26 @@ import {
   Platform,
   RefreshControl,
   StyleSheet,
-  TextInput,
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useArrival } from "./arrival.hook";
 
-export const ArrivalComponent = () => {
+export interface ArrivalComponentProps {
+  onSearchStop: (stopId: string) => void;
+}
+
+export const ArrivalComponent: React.FC<ArrivalComponentProps> = ({
+  onSearchStop,
+}) => {
   const insets = useSafeAreaInsets();
+
   const [stopId, setStopId] = useState("1001");
   const { data, isLoading, isFetching, refetch, error } = useArrival(stopId);
+
+  const paddingTop = Platform.OS === "android" ? insets.top : 24;
+  const hasStopSelected = !!data?.stopId;
+  const showError = !!error && !isLoading;
+  const showLoading = isLoading || (!data && isFetching);
 
   const arrivals = useMemo(() => {
     const list = data?.arrivals ?? [];
@@ -25,46 +43,28 @@ export const ArrivalComponent = () => {
 
   return (
     <ThemedView
-      style={
-        (styles.container, { paddingTop: insets.top, paddingHorizontal: 8 })
-      }
+      style={[styles.container, { paddingTop, paddingHorizontal: 8 }]}
     >
-      <ThemedText style={styles.title}>🚍 Arribades pròximes</ThemedText>
-      {/* Selector de parada */}
-      <ThemedView style={styles.row}>
-        <ThemedText style={styles.label}>Parada (stop_id):</ThemedText>
-        <TextInput
-          value={stopId}
-          onChangeText={setStopId}
-          placeholder="p. ex. 1001"
-          autoCorrect={false}
-          autoCapitalize="none"
-          keyboardType={Platform.select({
-            ios: "numbers-and-punctuation",
-            android: "numeric",
-            default: "default",
-          })}
-          style={styles.input}
-          onSubmitEditing={() => refetch()}
-          returnKeyType="search"
-        />
-      </ThemedView>
-      {/* Capçalera parada */}
-      {!!data?.stopId && (
-        <ThemedText style={styles.subtitle}>
-          {data?.stopName
-            ? `${data.stopName} (${data.stopId})`
-            : `Parada ${data.stopId}`}
-        </ThemedText>
+      <PageTitle title="Arribades pròximes" icon="bus" />
+      <SearchArea
+        stopId={stopId}
+        setStopId={setStopId}
+        searchStop={onSearchStop}
+      />
+
+      {hasStopSelected ? (
+        <CurrentStopTitle stopName={data?.stopName} stopId={data?.stopId} />
+      ) : (
+        <ThemedText>{TEXTS.NO_STOP_SELECTED}</ThemedText>
       )}
-      Estats de càrrega / error
-      {(isLoading || (!data && isFetching)) && (
+
+      {showLoading && (
         <ThemedView style={styles.center}>
           <ActivityIndicator size="large" />
           <ThemedText style={styles.muted}>Carregant…</ThemedText>
         </ThemedView>
       )}
-      {!!error && !isLoading && (
+      {showError && (
         <ThemedView style={styles.errorBox}>
           <ThemedText style={styles.errorTitle}>Error</ThemedText>
           <ThemedText style={styles.errorText}>
@@ -83,7 +83,7 @@ export const ArrivalComponent = () => {
           }
           ListEmptyComponent={<EmptyListIndicator />}
           renderItem={({ item }) => {
-            return <TransportCard item={item} />;
+            return <TransportCardItem item={item} />;
           }}
         />
       )}
@@ -98,41 +98,8 @@ const styles = StyleSheet.create({
   },
   container: {
     flex: 1,
-    paddingHorizontal: 16,
-    paddingTop: 12,
-  },
-  title: {
-    fontSize: 22,
-    fontWeight: "700",
-    color: "#111827",
-    marginBottom: 8,
-  },
-  subtitle: {
-    fontSize: 14,
-    color: "#4B5563",
-    marginBottom: 8,
-  },
-  row: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 8,
-    marginBottom: 10,
-  },
-
-  label: {
-    fontSize: 14,
-    color: "#374151",
-    width: 140,
-  },
-  input: {
-    flex: 1,
-    borderWidth: 1,
-    borderColor: "#D1D5DB",
-    backgroundColor: "#FFFFFF",
-    paddingHorizontal: 10,
-    paddingVertical: Platform.select({ ios: 10, android: 6 }),
-    borderRadius: 8,
-    fontSize: 16,
+    display: "flex",
+    gap: 16,
   },
   center: {
     alignItems: "center",

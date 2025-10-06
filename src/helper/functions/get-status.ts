@@ -1,6 +1,6 @@
 import { STATUS_LABELS } from "@/src/constants/transport";
-import { Arrival } from "@/src/pods/arrival/arrival.model";
-import { STATUS } from "../types/status";
+import { Arrival } from "@/src/helper/types/arrival.model";
+import { STATUS } from "../types/status.model";
 
 export const getStatus = (a: Arrival): keyof typeof STATUS_LABELS => {
   // Si el GTFS marca la parada com SKIPPED, ho considerem cancel·lat

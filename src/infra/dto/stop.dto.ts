@@ -1,7 +1,7 @@
 export type StopDTO = {
   stopId: string;
   stopName?: string;
-  arrivals: ArrivalDTO[];
+  arrivals: (ArrivalDTO & { id: string })[];
 };
 
 export type ArrivalDTO = {

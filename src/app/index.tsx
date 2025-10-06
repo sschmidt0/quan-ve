@@ -1,7 +1,7 @@
-import { ArrivalContainer } from "../pods/arrival";
+import { Redirect } from "expo-router";
 
-const HomeScreen = () => {
-  return <ArrivalContainer />;
+const App = () => {
+  return <Redirect href="./favourites" />;
 };
 
-export default HomeScreen;
+export default App;

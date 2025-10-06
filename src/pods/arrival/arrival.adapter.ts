@@ -3,9 +3,12 @@ import { StopDTO } from "@/src/infra/dto/stop.dto";
 
 const USE_MOCK = true;
 
-export const fetchArrivals = async (stopId: string): Promise<StopDTO> => {
+export const fetchArrivals = async (
+  stopId: string
+): Promise<StopDTO & { id: string }> => {
   if (USE_MOCK) {
     return {
+      id: mockArrivals[0].id,
       stopId,
       stopName: mockArrivals[0].stopName,
       arrivals: mockArrivals,
@@ -15,5 +18,5 @@ export const fetchArrivals = async (stopId: string): Promise<StopDTO> => {
     `${process.env.EXPO_PUBLIC_API_BASE}/arrivals/${encodeURIComponent(stopId)}`
   );
   if (!res.ok) throw new Error(`HTTP ${res.status}`);
-  return (await res.json()) as StopDTO;
+  return (await res.json()) as StopDTO & { id: string };
 };
